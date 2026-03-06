@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         X Auto-Blocker (@grok) v1.4
+// @name         X Auto-Blocker (@grokblock) v1.5
 // @namespace    http://tampermonkey.net/
-// @version      1.4
+// @version      1.5
 // @description  Auto-blocks @grok mentions. Draggable, styled UI.
 // @author       Observation with Cheese
 // @match        https://twitter.com/*
@@ -12,7 +12,7 @@
 (async () => {
   let isRunning = false;
   let totalBlocked = 0;
-  let autoScrollEnabled = true;
+  let autoScrollEnabled = false;
 
   // Position state for persistence
   let uiTop = '20px';
@@ -25,8 +25,8 @@
     headerText: '#0f1419',             // drag handle / counter text
     border:     '#e1e8ed',             // dividers and outline
     labelText:  '#0f1419',             // scroll toggle label text
-    btnStart:   '#f45221',             // Start button
-    btnStop:    '#00ba7c',             // Stop button
+    btnStop:   '#f45221',             // Stop button
+    btnStart:    '#00ba7c',             // Start button
     btnText:    'white',               // button label
   };
 
@@ -109,6 +109,9 @@
   scrollCheck.checked = false;
   scrollCheck.addEventListener('change', (e) => {
     autoScrollEnabled = e.target.checked;
+    if (isRunning && autoScrollEnabled) {
+      requestAnimationFrame(smoothScroll);
+    }
   });
 
   scrollLabel.appendChild(scrollCheck);
@@ -135,7 +138,9 @@
     toggleBtn.style.background = isRunning ? COLORS.btnStop : COLORS.btnStart;
     if (isRunning) {
       scanTimeline();
-      requestAnimationFrame(smoothScroll);
+      if (autoScrollEnabled) {
+        requestAnimationFrame(smoothScroll);
+      }
     }
   });
   container.appendChild(toggleBtn);
@@ -154,10 +159,8 @@
   const delay = (ms) => new Promise(res => setTimeout(res, ms));
 
   function smoothScroll() {
-    if (!isRunning) return;
-    if (autoScrollEnabled) {
-      window.scrollBy(0, 1.5);
-    }
+    if (!isRunning || !autoScrollEnabled) return;
+    window.scrollBy(0, 1.5);
     requestAnimationFrame(smoothScroll);
   }
 
